@@ -1,0 +1,7 @@
+﻿
+@model IEnumerable<Cau1.Models.Category>
+@foreach (var item in Model)
+{
+    <li>@Html.ActionLink(item.CategoryName, "#", "#", new { area = "" }, new { @class = "nav-link" })</li>
+
+}

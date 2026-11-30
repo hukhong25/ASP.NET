@@ -1,0 +1,144 @@
+﻿@model Cau1.Models.Product
+<style>
+    .product-detail {
+        padding: 32px;
+        background: #fff;
+        border-radius: 16px;
+    }
+
+    .product-title {
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .product-price {
+        color: #dc3545;
+        font-size: 30px;
+    }
+</style>
+@{
+    ViewBag.Title = Model.ProductName;
+
+    bool inStock = Model.Quantity > 0;
+
+    string imageUrl = string.IsNullOrEmpty(Model.Image)
+        ? Url.Content("~/Content/Images/no-image.png")
+        : Url.Content("~/Content/WineImages/" + Model.Image);
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                @Html.ActionLink("Trang chủ", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item">
+                @Html.ActionLink("Sản phẩm", "Index", "Product")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                @Model.ProductName
+            </li>
+        </ol>
+    </nav>
+
+    <article class="product-detail">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <!-- Ảnh sản phẩm -->
+            <div class="col-md-6">
+                <div class="product-image">
+                    <img src="@imageUrl"
+                         alt="@Model.ProductName" />
+                </div>
+            </div>
+
+            <!-- Thông tin sản phẩm -->
+            <div class="col-md-6">
+                <p class="product-category">
+                    @(Model.Category == null
+                        ? "Sản phẩm"
+                        : Model.Category.CategoryName)
+                </p>
+
+                <h1 class="product-title">@Model.ProductName</h1>
+
+                <div class="d-flex align-items-center gap-3 my-3">
+                    <span class="product-price">
+                        @Model.Price.ToString("N0") ₫
+                    </span>
+
+                    <span class="stock-status @(inStock ? "available" : "unavailable")">
+                        @(inStock ? "Còn hàng" : "Hết hàng")
+                    </span>
+                </div>
+
+                <p class="text-muted">
+                    Mã sản phẩm: @Model.ProductID
+                </p>
+
+                <hr class="my-4" />
+
+                @if (inStock)
+                {
+                    using (Html.BeginForm("Add", "Cart", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("productId", Model.ProductID)
+
+                        <label for="quantity" class="form-label fw-semibold">
+                            Số lượng
+                        </label>
+
+                        <div class="purchase-actions">
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   max="@Model.Quantity"
+                                   class="form-control quantity-input" />
+
+                            <button type="submit" class="btn btn-danger add-to-cart">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </div>
+
+                        <p class="small text-muted mt-2">
+                            Hiện có @Model.Quantity sản phẩm
+                        </p>
+                    }
+                }
+                else
+                {
+                    <button type="button"
+                            class="btn btn-secondary add-to-cart"
+                            disabled>
+                        Sản phẩm tạm hết hàng
+                    </button>
+                }
+
+                <div class="mt-4">
+                    @Html.ActionLink(
+                                  "← Tiếp tục mua sắm",
+                                  "Index",
+                                  "Products",
+                                  null,
+                                  new { @class = "back-link" })
+                </div>
+            </div>
+        </div>
+
+        <!-- Mô tả -->
+        <section class="product-description">
+            <h2>Mô tả chi tiết</h2>
+
+            @if (string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="text-muted">Chưa có mô tả cho sản phẩm này.</p>
+            }
+            else
+            {
+                <div class="description-content">@Model.Description</div>
+            }
+        </section>
+    </article>
+</div>
